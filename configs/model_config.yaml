@@ -1,0 +1,282 @@
+# StockWiseAI Configuration File
+
+# Data Configuration
+data:
+  # Financial Data Sources
+  sources:
+    primary: "yfinance"  # yfinance, alpha_vantage, iex_cloud
+    backup: "alpha_vantage"
+    news_api: "newsapi"
+    fred_api: "fred"
+  
+  # Stock symbols to track
+  symbols:
+    - "AAPL"
+    - "GOOGL"
+    - "MSFT"
+    - "TSLA"
+    - "AMZN"
+    - "NVDA"
+    - "META"
+  
+  # Date range
+  start_date: "2020-01-01"
+  end_date: null  # null means current date
+  
+  # Technical indicators
+  technical_indicators:
+    - "RSI"
+    - "MACD"
+    - "EMA"
+    - "SMA"
+    - "Bollinger_Bands"
+    - "OBV"
+    - "ADX"
+    - "ATR"
+  
+  # Sequence parameters
+  sequence_length: 60  # Look back days
+  prediction_horizon: 1  # Predict N days ahead
+  
+  # Train/validation split
+  train_split: 0.8
+  validation_split: 0.1
+  test_split: 0.1
+
+# Model Configuration
+model:
+  # Model types to train
+  types:
+    - "LSTM"
+    - "BiLSTM" 
+    - "Transformer"
+    - "Ensemble"
+  
+  # LSTM Configuration
+  lstm:
+    input_size: 1
+    hidden_size: 128
+    num_layers: 2
+    dropout: 0.2
+    bidirectional: false
+  
+  # BiLSTM Configuration  
+  bilstm:
+    input_size: 1
+    hidden_size: 128
+    num_layers: 2
+    dropout: 0.2
+    bidirectional: true
+  
+  # Transformer Configuration
+  transformer:
+    d_model: 256
+    nhead: 8
+    num_encoder_layers: 6
+    dim_feedforward: 512
+    dropout: 0.1
+    activation: "relu"
+  
+  # Ensemble Configuration
+  ensemble:
+    models: ["LSTM", "BiLSTM", "Transformer"]
+    weights: [0.3, 0.3, 0.4]
+    voting: "soft"  # soft, hard
+
+# Training Configuration
+training:
+  # Basic training parameters
+  batch_size: 32
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  
+  # Loss function
+  loss_function: "MSELoss"  # MSELoss, MAELoss, HuberLoss
+  
+  # Optimizer
+  optimizer: "Adam"  # Adam, AdamW, SGD, RMSprop
+  
+  # Learning rate scheduler
+  scheduler:
+    type: "ReduceLROnPlateau"  # StepLR, ExponentialLR, ReduceLROnPlateau
+    patience: 10
+    factor: 0.5
+    min_lr: 0.00001
+  
+  # Early stopping
+  early_stopping:
+    patience: 15
+    min_delta: 0.001
+    monitor: "val_loss"
+  
+  # Device configuration
+  device: "auto"  # auto, cpu, cuda, mps
+
+# Hyperparameter Optimization
+hyperopt:
+  enabled: true
+  framework: "optuna"  # optuna, ray_tune, hyperopt
+  n_trials: 100
+  
+  # Parameter ranges for optimization
+  search_space:
+    hidden_size: [64, 128, 256, 512]
+    num_layers: [1, 2, 3, 4]
+    dropout: [0.1, 0.2, 0.3, 0.4, 0.5]
+    learning_rate: [0.0001, 0.001, 0.01]
+    batch_size: [16, 32, 64, 128]
+
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "RMSE"
+    - "MAE" 
+    - "MAPE"
+    - "SMAPE"
+    - "R2"
+    - "Directional_Accuracy"
+  
+  # Backtesting configuration
+  backtesting:
+    enabled: true
+    walk_forward: true
+    window_size: 252  # Trading days in a year
+    step_size: 21     # Monthly steps
+  
+  # Benchmark models
+  benchmarks:
+    - "Naive"
+    - "ARIMA"
+    - "Prophet"
+    - "Linear_Regression"
+
+# Feature Engineering
+features:
+  # Price features
+  price_features:
+    - "Open"
+    - "High" 
+    - "Low"
+    - "Close"
+    - "Volume"
+    - "Adj_Close"
+  
+  # Derived features
+  derived_features:
+    - "Returns"
+    - "Log_Returns"
+    - "Volatility"
+    - "Price_Change"
+    - "Volume_Change"
+  
+  # Lag features
+  lag_features:
+    enabled: true
+    lags: [1, 2, 3, 5, 10, 20]
+  
+  # Moving averages
+  moving_averages:
+    windows: [5, 10, 20, 50, 200]
+    types: ["SMA", "EMA", "WMA"]
+  
+  # Calendar features
+  calendar_features:
+    - "DayOfWeek"
+    - "Month"
+    - "Quarter"
+    - "IsMonthEnd"
+    - "IsMonthStart"
+    - "IsQuarterEnd"
+    - "IsYearEnd"
+
+# News & Sentiment Analysis
+sentiment:
+  enabled: true
+  sources:
+    - "newsapi"
+    - "reddit"
+    - "twitter"
+  
+  # Models for sentiment analysis
+  models:
+    - "FinBERT"
+    - "VADER"
+    - "TextBlob"
+  
+  # Sentiment features
+  features:
+    - "positive_score"
+    - "negative_score"
+    - "neutral_score"
+    - "compound_score"
+    - "news_volume"
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  debug: true
+  reload: true
+  
+  # Rate limiting
+  rate_limit:
+    calls: 100
+    period: 60  # seconds
+  
+  # CORS settings
+  cors:
+    allow_origins: ["*"]
+    allow_methods: ["GET", "POST"]
+    allow_headers: ["*"]
+
+# Dashboard Configuration  
+dashboard:
+  title: "StockWiseAI Dashboard"
+  theme: "dark"
+  port: 8501
+  
+  # Chart configurations
+  charts:
+    default_height: 400
+    default_width: 800
+    color_scheme: "plotly"
+  
+  # Update intervals
+  update_intervals:
+    real_time: 5    # seconds
+    daily: 86400    # seconds
+    weekly: 604800  # seconds
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # File logging
+  file:
+    enabled: true
+    path: "logs/stockwise.log"
+    max_size: "10MB"
+    backup_count: 5
+  
+  # Database logging
+  database:
+    enabled: false
+    connection_string: "sqlite:///logs/experiments.db"
+
+# Deployment Configuration
+deployment:
+  environment: "development"  # development, staging, production
+  
+  # Docker configuration
+  docker:
+    image_name: "stockwise-ai"
+    tag: "latest"
+    port_mapping: "8000:8000"
+  
+  # Monitoring
+  monitoring:
+    enabled: true
+    metrics_endpoint: "/metrics"
+    health_endpoint: "/health" 
